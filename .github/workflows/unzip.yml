@@ -1,0 +1,57 @@
+
+name: Extract HAM-GPT
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archive = Path("grok-workspace.zip")
+          if not archive.exists():
+              raise SystemExit("ZIP file not found")
+
+          with zipfile.ZipFile(archive) as z:
+              files = [n for n in z.namelist()
+                       if not n.endswith("/")
+                       and not n.startswith("__MACOSX/")
+                       and ".git/" not in n]
+
+              roots = {n.split("/")[0] for n in files}
+              flatten = len(roots) == 1 and all("/" in n for n in files)
+
+              for name in files:
+                  parts = name.split("/")
+                  if flatten:
+                      parts = parts[1:]
+                  if not parts:
+                      continue
+
+                  target = Path(*parts)
+                  if target.is_absolute() or ".." in target.parts:
+                      raise SystemExit("Unsafe ZIP path")
+
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(z.read(name))
+          PY
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git diff --cached --quiet || git commit -m "Extract HAM-GPT project"
+          git push
