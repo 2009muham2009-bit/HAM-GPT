@@ -1,0 +1,9 @@
+{
+  "appId": "com.hamgpt.app",
+  "appName": "HAM-GPT",
+  "webDir": "www",
+  "server": {
+    "url": "https://ham-gpt.vercel.app",
+    "cleartext": false
+  }
+}
