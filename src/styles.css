@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #12110e;
+  --color-bone: #f4efe6;
+  --color-mute: #a3998c;
+  --color-copper: #e39a3c;
+  --color-line: #3a342c;
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-copper) 40%, transparent);
+    color: var(--color-bone);
+  }
+}
+
+@utility composer-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@keyframes ham-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ham-caret {
+  animation: ham-caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ham-caret {
+    animation: none;
+  }
+}
